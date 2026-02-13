@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cherry 🍒</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(135deg, #ff4e8a, #ff9a44);
+    height: 100svh; /* mobile safe viewport */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    color: white;
+    padding: 20px;
+}
+
+.container {
+    text-align: center;
+    width: 100%;
+    max-width: 420px;
+}
+
+h1 {
+    font-size: 2rem;
+    margin-bottom: 30px;
+    text-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+/* Safe movement zone */
+.button-zone {
+    position: relative;
+    width: 100%;
+    height: 150px;
+}
+
+button {
+    position: absolute;
+    padding: 14px 28px;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+}
+
+#yesBtn {
+    background: #ff007f;
+    color: white;
+    left: 20px;
+    top: 50px;
+}
+
+#noBtn {
+    background: #222;
+    color: white;
+    right: 20px;
+    top: 50px;
+}
+
+.floating-heart {
+    position: fixed;
+    bottom: 0;
+    font-size: 20px;
+    animation: floatUp 4s linear forwards;
+}
+
+@keyframes floatUp {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(-100vh); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Cherry 🍒<br>Will you be my Valentine? 💖</h1>
+
+    <div class="button-zone" id="zone">
+        <button id="yesBtn">Yes 💘</button>
+        <button id="noBtn">No 🙈</button>
+    </div>
+</div>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const zone = document.getElementById("zone");
+
+const noTexts = [
+    "Are you sure? 🥺",
+    "Cherry please 😭",
+    "I'll bring chocolates 🍫",
+    "I’ll write poems ✍️",
+    "I’ll treat you like a queen 👑",
+    "Think again 😌"
+];
+
+let clickCount = 0;
+
+function moveNoButton() {
+    const zoneRect = zone.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
+    const yesRect = yesBtn.getBoundingClientRect();
+
+    const maxX = zone.clientWidth - btnRect.width;
+    const maxY = zone.clientHeight - btnRect.height;
+
+    let randomX, randomY;
+    let safe = false;
+
+    // Ensure NO never overlaps YES
+    while (!safe) {
+        randomX = Math.random() * maxX;
+        randomY = Math.random() * maxY;
+
+        const newLeft = zoneRect.left + randomX;
+        const newTop = zoneRect.top + randomY;
+
+        const overlap =
+            newLeft < yesRect.right &&
+            newLeft + btnRect.width > yesRect.left &&
+            newTop < yesRect.bottom &&
+            newTop + btnRect.height > yesRect.top;
+
+        if (!overlap) safe = true;
+    }
+
+    noBtn.style.left = randomX + "px";
+    noBtn.style.top = randomY + "px";
+}
+
+noBtn.addEventListener("click", () => {
+    noBtn.innerText = noTexts[clickCount % noTexts.length];
+    clickCount++;
+
+    yesBtn.style.transform = `scale(${1 + clickCount * 0.15})`;
+
+    moveNoButton();
+});
+
+yesBtn.addEventListener("click", () => {
+    document.body.innerHTML = `
+        <div style="text-align:center;padding:20px;">
+            <h1 style="font-size:2.3rem;">CHERRY SAID YES!!! 🍒💖</h1>
+            <h2>You just made my whole world glow 🥹</h2>
+            <p>Forever Valentine confirmed 💘</p>
+        </div>
+    `;
+    startHearts();
+});
+
+function startHearts() {
+    setInterval(() => {
+        const heart = document.createElement("div");
+        heart.classList.add("floating-heart");
+        heart.innerHTML = "💖";
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 4000);
+    }, 250);
+}
+</script>
+
+</body>
+</html>
